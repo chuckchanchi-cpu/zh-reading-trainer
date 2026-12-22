@@ -115,7 +115,10 @@ def parse_md(name, text):
 
 def load_reading_passages(only_lang=None):
     out = []
-    for name, text in sorted(_fetch_texts().items()):
+    # newest first (date DESC); 原文 before P6 within same date (Chuck 2026-12-22)
+    for name, text in sorted(_fetch_texts().items(),
+                            key=lambda kv: (kv[0][:10], 0 if "P6" in kv[0] else 1),
+                            reverse=True):
         try:
             item = parse_md(name, text)
             if item and only_lang and f"Reading/{only_lang}" not in item["source"]:
